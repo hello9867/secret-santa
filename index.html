@@ -3,214 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Team Secret Santa 🎅</title>
+<title>Team Secret Santa</title>
 <style>
-  :root{
-    --red:#c0392b; --red-d:#962d22; --green:#1e6b4a; --gold:#f2b632; --cream:#fff8ee; --ink:#2b2320;
-  }
+  :root{--red:#c0392b;--red-d:#962d22;--gold:#f2b632;--cream:#fff8ee;--ink:#2b2320}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   *{box-sizing:border-box}
-  body{
-    margin:0; min-height:100vh; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink);
-    background:linear-gradient(160deg,#16452f 0%,#1e6b4a 45%,#0f3a28 100%);
-    display:flex; justify-content:center; padding:24px 14px 60px; overflow-x:hidden;
-  }
-  .snow{position:fixed; inset:0; pointer-events:none; z-index:0}
-  .flake{position:absolute; top:-20px; color:#fff; opacity:.8; animation:fall linear infinite}
+  body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,#16452f,#1e6b4a 45%,#0f3a28);display:flex;justify-content:center;padding:24px 14px 60px;overflow-x:hidden}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.8;animation:fall linear infinite}
   @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-  main{position:relative; z-index:1; width:100%; max-width:520px}
-  h1{color:#fff; text-align:center; margin:6px 0 4px; font-size:2rem}
-  .sub{color:#d8f0e3; text-align:center; margin:0 0 20px}
-  .card{background:var(--cream); border-radius:18px; padding:24px; box-shadow:0 12px 30px rgba(0,0,0,.3); border-top:6px solid var(--red)}
-  label{font-weight:600; display:block; margin-bottom:8px}
-  input[type=text],input[type=password]{
-    width:100%; padding:14px 16px; font-size:1.05rem; border:2px solid #e2d5c0; border-radius:12px; background:#fff; outline:none
-  }
-  input:focus{border-color:var(--red)}
-  button{
-    cursor:pointer; border:0; border-radius:12px; font-size:1.05rem; font-weight:700; padding:14px 18px; width:100%; margin-top:14px;
-    background:var(--red); color:#fff; transition:.15s;
-  }
+  main{position:relative;z-index:1;width:100%;max-width:520px}
+  h1{color:#fff;text-align:center;margin:6px 0 4px;font-size:2rem}
+  .sub{color:#d8f0e3;text-align:center;margin:0 0 20px}
+  .card{background:var(--cream);border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(0,0,0,.3);border-top:6px solid var(--red);margin-bottom:16px}
+  label{font-weight:600;display:block;margin:12px 0 6px}
+  label:first-child{margin-top:0}
+  select,input{width:100%;padding:14px 16px;font-size:1.05rem;border:2px solid #e2d5c0;border-radius:12px;background:#fff;color:var(--ink);outline:none}
+  select:focus,input:focus{border-color:var(--red)}
+  button{cursor:pointer;border:0;border-radius:12px;font-size:1.05rem;font-weight:700;padding:14px 18px;width:100%;margin-top:16px;background:var(--red);color:#fff}
   button:hover{background:var(--red-d)}
-  button:disabled{opacity:.5; cursor:not-allowed}
-  button.ghost{background:transparent; color:var(--red); border:2px solid var(--red)}
-  button.ghost:hover{background:#fbe9e6}
-  .msg{margin-top:12px; padding:10px 14px; border-radius:10px; font-size:.95rem; display:none}
-  .msg.err{display:block; background:#fde8e6; color:#8a1f14}
-  .msg.info{display:block; background:#e6f4ec; color:#14532d}
-  .stats{display:flex; gap:10px; margin-top:18px}
-  .stat{flex:1; background:rgba(255,255,255,.14); color:#fff; border-radius:14px; padding:12px; text-align:center}
-  .stat b{display:block; font-size:1.6rem}
-  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; justify-content:center}
-  .chip{padding:5px 12px; border-radius:999px; font-size:.85rem; background:rgba(255,255,255,.15); color:#fff}
-  .chip.done{background:var(--gold); color:#3b2a00; font-weight:600}
+  .msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:.95rem;background:#fde8e6;color:#8a1f14;display:none}
   .reveal{text-align:center}
-  .reveal .gift{font-size:3rem}
-  .slot{font-size:2.2rem; font-weight:800; color:var(--red); margin:10px 0; min-height:2.8rem; word-break:break-word}
+  .gift{font-size:3rem}
+  .slot{font-size:2.2rem;font-weight:800;color:var(--red);margin:10px 0;min-height:2.8rem;word-break:break-word}
   .slot.final{animation:pop .5s ease}
   @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
-  .note{font-size:.9rem; color:#6b5d52}
+  .note{font-size:.9rem;color:#6b5d52}
   .hidden{display:none!important}
-  footer{margin-top:26px; text-align:center}
-  footer a{color:#cfe8da; font-size:.85rem; cursor:pointer; text-decoration:underline}
-  .host table{width:100%; border-collapse:collapse; margin-top:10px; font-size:.95rem}
-  .host td{padding:6px 4px; border-bottom:1px solid #eadfcc}
-  .confetti{position:fixed; top:-10px; width:10px; height:14px; z-index:5; animation:fall linear forwards}
+  .confetti{position:fixed;top:-10px;width:10px;height:14px;z-index:5;animation:fall linear forwards}
 </style>
 </head>
 <body>
 <div class="snow" id="snow"></div>
 <main>
   <h1>🎅 Team Secret Santa 🎁</h1>
-  <p class="sub">Enter your name, draw one teammate, and keep it a secret!</p>
+  <p class="sub">Pick your name, enter the team code, and find out who you're gifting!</p>
 
-  <!-- Draw screen -->
-  <section class="card" id="drawCard">
-    <label for="nameInput">Your name</label>
-    <input type="text" id="nameInput" list="names" placeholder="Start typing your name…" autocomplete="off">
-    <datalist id="names"></datalist>
-    <button id="drawBtn">🎲 Draw my Secret Santa</button>
+  <section class="card" id="formCard">
+    <label for="nameInput">Who are you?</label>
+    <select id="nameInput"></select>
+    <label for="codeInput">Team code</label>
+    <input type="password" id="codeInput" placeholder="Code shared by the organizer" autocomplete="off">
+    <button id="goBtn">🎲 Show my Secret Santa</button>
     <div class="msg" id="msg"></div>
+    <p class="note" style="margin-top:14px">Everyone gets exactly one person, nobody gets themselves, and no name is given twice. You can come back and check any time.</p>
   </section>
 
-  <!-- Reveal screen -->
   <section class="card reveal hidden" id="revealCard">
     <div class="gift">🎁</div>
-    <div id="revealHello" class="note"></div>
+    <div id="hello" class="note"></div>
     <div class="slot" id="slot">…</div>
-    <p class="note" id="revealNote">Your Secret Santa gift is for the person above. Don't tell anyone!</p>
-    <button id="hideBtn" class="hidden">✅ Got it — hide this screen</button>
-    <p class="note hidden" id="autoHide"></p>
+    <p class="note">Your gift is for the person above. Don't tell anyone!</p>
+    <button id="hideBtn" class="hidden">✅ Got it, hide this</button>
   </section>
-
-  <div class="stats">
-    <div class="stat"><b id="statDrawn">0</b>Drawn</div>
-    <div class="stat"><b id="statLeft">0</b>Names left in the hat</div>
-  </div>
-  <div class="chips" id="chips"></div>
-
-
 </main>
 
 <script>
-/* ============ EDIT HERE ============ */
+/* ===== EDIT HERE ===== */
 const TEAM = ["Himanshu","Anik","Atul","Saurabh","Deeya","Arslan","Satyam","Kartikay","Mayank","Vincey","Keshav","Akshay"];
-const AUTO_HIDE_SECONDS = 20;     // reveal screen hides itself after this long
-/* =================================== */
-
-const KEY = "secretSantaState_v1:" + TEAM.join("|");
+const CHECK = "d98484732ff7fa14";   // fingerprint of the team code (lets the page reject a wrong code)
+/* ===================== */
 const $ = id => document.getElementById(id);
 
-/* ---- storage ---- */
-function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return mem; } }
-let mem = {};
-function save(s){ mem = s; try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return new Uint8Array(buf);
+}
+const hex = u8 => Array.from(u8).map(b => b.toString(16).padStart(2,"0")).join("");
 
-const norm = s => s.trim().replace(/\s+/g," ").toLowerCase();
-const findMember = input => TEAM.find(n => norm(n) === norm(input));
+// sfc32 random generator, seeded from the team code, so every device computes the same draw
+function sfc32(a,b,c,d){return function(){a>>>=0;b>>>=0;c>>>=0;d>>>=0;let t=(a+b)|0;a=b^(b>>>9);b=(c+(c<<3))|0;c=(c<<21|c>>>11);d=(d+1)|0;t=(t+d)|0;c=(c+t)|0;return (t>>>0)/4294967296}}
 
-/* secure random int in [0,n) */
-function rnd(n){
-  const a = new Uint32Array(1);
-  const lim = Math.floor(4294967296/n)*n;
-  do { crypto.getRandomValues(a); } while(a[0] >= lim);
-  return a[0] % n;
+async function buildDraw(code){
+  const h = await sha256(code + "|" + TEAM.join(","));
+  const w = new DataView(h.buffer);
+  const rng = sfc32(w.getUint32(0),w.getUint32(4),w.getUint32(8),w.getUint32(12));
+  const order = TEAM.slice();
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const map = {};                       // one big circle: each person gifts the next one
+  order.forEach((n,i)=>{ map[n] = order[(i+1)%order.length]; });
+  return map;
 }
 
-/* ---- state helpers ---- */
-function remainingGivers(s){ return TEAM.filter(n => !s[n]); }
-function remainingReceivers(s){ const taken = new Set(Object.values(s)); return TEAM.filter(n => !taken.has(n)); }
-
-/* Pick a random name that isn't me, and never leaves the last person stuck with themselves */
-function pickFor(giver, s){
-  const givers = remainingGivers(s), receivers = remainingReceivers(s);
-  const options = receivers.filter(r => {
-    if (r === giver) return false;
-    const gLeft = givers.filter(g => g !== giver);
-    const rLeft = receivers.filter(x => x !== r);
-    // dead end: the only person left to draw would only have themselves left
-    if (gLeft.length === 1 && rLeft.length === 1 && gLeft[0] === rLeft[0]) return false;
-    return true;
-  });
-  return options.length ? options[rnd(options.length)] : null;
-}
-
-/* ---- UI ---- */
-function render(){
-  const s = load();
-  const drawn = TEAM.filter(n => s[n]);
-  $("statDrawn").textContent = drawn.length + " / " + TEAM.length;
-  $("statLeft").textContent = remainingReceivers(s).length;
-  $("chips").innerHTML = TEAM.map(n => `<span class="chip ${s[n]?"done":""}">${s[n]?"✓ ":""}${n}</span>`).join("");
-  $("names").innerHTML = remainingGivers(s).map(n => `<option value="${n}">`).join("");
-  if (drawn.length === TEAM.length) showMsg("🎉 Everyone has drawn their Secret Santa! Happy gifting!", "info");
-}
-
-function showMsg(t, type){ const m=$("msg"); m.textContent=t; m.className="msg "+(type||"err"); }
-function clearMsg(){ $("msg").className="msg"; }
-
-let hideTimer=null;
-function endReveal(){
-  clearInterval(hideTimer);
-  $("revealCard").classList.add("hidden");
-  $("drawCard").classList.remove("hidden");
-  $("slot").textContent="…"; $("slot").classList.remove("final");
-  $("nameInput").value=""; clearMsg(); render(); $("nameInput").focus();
-}
-
+function rnd(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+function showErr(t){const m=$("msg");m.textContent=t;m.style.display="block"}
 function confetti(){
   const colors=["#c0392b","#f2b632","#1e6b4a","#fff","#e67e22"];
-  for(let i=0;i<60;i++){
-    const c=document.createElement("div"); c.className="confetti";
-    c.style.left=Math.random()*100+"vw"; c.style.background=colors[i%colors.length];
-    c.style.animationDuration=(2+Math.random()*2.5)+"s"; c.style.transform="rotate("+Math.random()*360+"deg)";
-    document.body.appendChild(c); setTimeout(()=>c.remove(),5000);
-  }
+  for(let i=0;i<60;i++){const c=document.createElement("div");c.className="confetti";
+    c.style.left=Math.random()*100+"vw";c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}
 }
 
-function startReveal(me, result, preview){
-  $("drawCard").classList.add("hidden");
-  $("revealCard").classList.remove("hidden");
-  $("hideBtn").classList.add("hidden"); $("autoHide").classList.add("hidden");
-  $("revealHello").textContent = "Hi " + me + "! Your Secret Santa person is…";
-  const slot=$("slot"); slot.classList.remove("final");
-  let ticks=0; const total=22;
-  const spin=setInterval(()=>{
-    slot.textContent = preview[rnd(preview.length)];
-    if(++ticks>=total){
-      clearInterval(spin);
-      slot.textContent=result; slot.classList.add("final"); confetti();
-      $("hideBtn").classList.remove("hidden");
-      let left=AUTO_HIDE_SECONDS; const ah=$("autoHide"); ah.classList.remove("hidden");
-      ah.textContent="This screen hides automatically in "+left+"s";
-      hideTimer=setInterval(()=>{ left--; ah.textContent="This screen hides automatically in "+left+"s"; if(left<=0) endReveal(); },1000);
-    }
-  }, 90);
+function reveal(me,result){
+  $("formCard").classList.add("hidden");$("revealCard").classList.remove("hidden");$("hideBtn").classList.add("hidden");
+  $("hello").textContent="Hi "+me+"! Your Secret Santa person is…";
+  const slot=$("slot");slot.classList.remove("final");
+  const preview=TEAM.filter(n=>n!==me);let t=0;
+  const iv=setInterval(()=>{
+    slot.textContent=preview[rnd(preview.length)];
+    if(++t>=20){clearInterval(iv);slot.textContent=result;slot.classList.add("final");confetti();$("hideBtn").classList.remove("hidden")}
+  },90);
 }
 
-function onDraw(){
-  clearMsg();
-  const typed = $("nameInput").value;
-  if(!typed.trim()){ showMsg("Please enter your name."); return; }
-  const me = findMember(typed);
-  if(!me){ showMsg("Name not found in the team list. Please pick your name from the suggestions."); return; }
-  const s = load();
-  if(s[me]){ showMsg(me + ", you have already drawn your Secret Santa! Please contact the organizer if you forgot who it was."); return; }
-  const result = pickFor(me, s);
-  if(!result){ showMsg("Something went wrong with the draw. Please contact the organizer."); return; }
-  s[me] = result; save(s);           // name is removed from the hat immediately
-  startReveal(me, result, TEAM.filter(n => n !== me));
+async function go(){
+  $("msg").style.display="none";
+  const me=$("nameInput").value, code=$("codeInput").value.trim().toLowerCase();
+  if(!me){showErr("Please select your name.");return}
+  if(!code){showErr("Please enter the team code.");return}
+  const check = hex(await sha256("check|"+code)).slice(0,16);
+  if(check!==CHECK){showErr("That team code isn't right. Please check with the organizer.");return}
+  const map = await buildDraw(code);
+  reveal(me,map[me]);
 }
 
-$("drawBtn").onclick = onDraw;
-$("nameInput").addEventListener("keydown", e => { if(e.key==="Enter") onDraw(); });
-$("hideBtn").onclick = endReveal;
+const sel=$("nameInput");
+sel.add(new Option("Select your name…",""));
+TEAM.slice().sort().forEach(n=>sel.add(new Option(n,n)));
+$("goBtn").onclick=go;
+$("codeInput").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+$("hideBtn").onclick=()=>{$("revealCard").classList.add("hidden");$("formCard").classList.remove("hidden");$("codeInput").value="";$("nameInput").value="";$("slot").textContent="…"};
 
-/* snow */
-(function(){ const sn=$("snow"); for(let i=0;i<30;i++){ const f=document.createElement("div"); f.className="flake"; f.textContent="❄";
-  f.style.left=Math.random()*100+"vw"; f.style.fontSize=(10+Math.random()*16)+"px";
-  f.style.animationDuration=(8+Math.random()*10)+"s"; f.style.animationDelay=(-Math.random()*10)+"s"; sn.appendChild(f);} })();
-
-render();
+(function(){const sn=$("snow");for(let i=0;i<30;i++){const f=document.createElement("div");f.className="flake";f.textContent="❄";
+  f.style.left=Math.random()*100+"vw";f.style.fontSize=(10+Math.random()*16)+"px";
+  f.style.animationDuration=(8+Math.random()*10)+"s";f.style.animationDelay=(-Math.random()*10)+"s";sn.appendChild(f)}})();
 </script>
 </body>
 </html>
